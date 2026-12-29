@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1Kit — 30 free SRE tools that never upload your logs</title>
+<meta name="description" content="Drop anything from an incident — a prod log, JWT, cron expression, CIDR, YAML. P1Kit detects it and opens the right tool. 30 free SRE tools, all running in your browser. No sign-up, no uploads.">
+<meta property="og:title" content="P1Kit — Drop anything from an incident">
+<meta property="og:description" content="30 free SRE tools. Paste a prod log, JWT, cron or CIDR and it figures out what it is. Everything runs locally — your logs never leave this tab.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://agentbantu-wq.github.io/p1kit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff4d2e'/%3E%3Ctext x='50' y='68' font-size='52' font-family='monospace' font-weight='bold' fill='white' text-anchor='middle'%3EP1%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0c10;--panel:#12161d;--panel2:#171c26;--line:#232a38;--ink:#e8ecf3;--mut:#8b96a9;--acc:#ff4d2e;--acc2:#ffb02e;--ok:#2ee6a8;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;--sans:-apple-system,'Segoe UI',Inter,Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+a{color:var(--acc2);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,12,16,.92);backdrop-filter:blur(8px);z-index:10}
+.nav{display:flex;align-items:center;gap:18px;height:58px}
+.logo{font-family:var(--mono);font-weight:800;font-size:20px;color:var(--ink)}
+.logo b{background:var(--acc);color:#fff;padding:2px 7px;border-radius:6px;margin-right:2px}
+.nav .sp{flex:1}
+.nav a{color:var(--mut);font-size:14px}
+.nav a:hover{color:var(--ink)}
+.pill{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--ok)}
+.hero{padding:64px 0 30px}
+.kicker{font-family:var(--mono);color:var(--acc);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.02em;margin:14px 0}
+h1 .hl{color:var(--acc)}
+.sub{color:var(--mut);font-size:18px;max-width:680px}
+.sub b{color:var(--ink)}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin:26px 0 34px;font-family:var(--mono);font-size:13px;color:var(--mut)}
+.stats b{color:var(--ink);font-size:19px;display:block}
+.drop{border:1.5px dashed #39445a;border-radius:16px;background:var(--panel);padding:22px;transition:border-color .15s}
+.drop.over{border-color:var(--acc)}
+.drop h2{font-size:17px;margin-bottom:4px}
+.drop p{color:var(--mut);font-size:14px;margin-bottom:14px}
+textarea,input,select{width:100%;background:#0d1017;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:var(--mono);font-size:14px;padding:11px 13px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--acc)}
+textarea{min-height:96px;resize:vertical}
+.detect{margin-top:14px;display:none;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.detect .what{font-family:var(--mono);color:var(--ok);font-size:14px;margin-bottom:10px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+button:hover{filter:brightness(1.12)}
+button:active{transform:translateY(1px)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.ghost:hover{border-color:var(--mut)}
+.tryrow{margin-top:14px;font-size:13px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tryrow button{padding:5px 11px;font-size:12.5px;font-family:var(--mono);font-weight:400}
+section{padding:44px 0}
+h2.sec{font-size:28px;letter-spacing:-.01em}
+.secsub{color:var(--mut);margin:6px 0 22px;max-width:640px}
+.searchrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.searchrow input{flex:1;min-width:220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:8px 15px;font-size:13.5px}
+.chip.on{background:var(--ink);color:#0a0c10;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;text-align:left;color:var(--ink);font-weight:400;width:100%}
+.card:hover{border-color:#3d4a63;transform:translateY(-2px)}
+.card .cat{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)}
+.card h3{font-size:16.5px;margin:7px 0 5px}
+.card p{color:var(--mut);font-size:13.5px;line-height:1.45}
+.tool{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:8px}
+.tool.open{display:block}
+.tool h3{font-size:22px}
+.tool .desc{color:var(--mut);margin:6px 0 18px;max-width:700px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.fields .full{grid-column:1/-1}
+label{display:block;font-size:12.5px;font-family:var(--mono);color:var(--mut);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.out{margin-top:16px;background:#0d1017;border:1px solid var(--line);border-radius:12px;padding:16px;font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;word-break:break-word;max-height:480px;overflow:auto;display:none}
+.out.show{display:block}
+.copybtn{margin-top:10px;display:none}
+.priv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.priv div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.priv h3{font-size:15.5px;margin-bottom:6px}
+.priv p{color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:14px}
+.chk label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
+.chk input{width:auto}
+@media(max-width:640px){.hero{padding:40px 0 20px}.tool{padding:18px}.pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#"><b>P1</b>Kit</a>
+<span class="pill">● runs 100% in your browser</span>
+<div class="sp"></div>
+<a href="#tools">Tools</a>
+<a href="#privacy">Privacy</a>
+<a href="https://github.com/agentbantu-wq/p1kit">GitHub</a>
+</div></header>
+
+<div class="wrap hero">
+<div class="kicker">For the person holding the pager</div>
+<h1>Drop anything<br>from an <span class="hl">incident.</span></h1>
+<p class="sub">A prod log. A JWT. A cron expression. A CIDR block. P1Kit figures out what it is and opens the right tool — <b>without uploading it anywhere.</b> 30 free SRE tools, no sign-up, no install.</p>
+<div class="stats">
+<div><b>30</b>tools</div>
+<div><b>0</b>uploads</div>
+<div><b>0</b>accounts</div>
+<div><b>100%</b>client-side</div>
+</div>
+
+<div class="drop" id="drop">
+<h2>Universal drop</h2>
+<p>Paste or drop a file. Detection happens in this tab, like everything else here.</p>
+<textarea id="dropin" placeholder="Paste a log line, JWT, JSON, cron expression, CIDR, timestamp, YAML…"></textarea>
+<div class="detect" id="detect"><div class="what" id="what"></div><div class="btnrow" id="detectbtns"></div></div>
+<div class="tryrow">Try:
+<button class="ghost" data-try="cron">*/15 2-4 * * 1-5</button>
+<button class="ghost" data-try="cidr">10.42.0.0/22</button>
+<button class="ghost" data-try="log">2026-12-28T02:14:07Z ERROR checkout user=jane@acme.com ip=203.0.113.7 token=Bearer abc123secret</button>
+<button class="ghost" data-try="ts">1798765432</button>
+</div>
+</div>
+</div>
+
+<div class="wrap"><div class="tool" id="toolpanel"></div></div>
+
+<section id="tools"><div class="wrap">
+<h2 class="sec">All 30 tools</h2>
+<p class="secsub">The calculators and generators you reach for at 2am, in one bookmark. Everything computes locally — safe for prod data.</p>
+<div class="searchrow">
+<input id="search" type="search" placeholder="Search tools…  ( / )" aria-label="Search tools">
+<div class="chips" id="chips"></div>
+</div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section id="privacy"><div class="wrap">
+<h2 class="sec">Your logs stay yours</h2>
+<p class="secsub">Most “free online tools” ask you to paste production data into a stranger’s server. P1Kit doesn’t have a server.</p>
+<div class="priv">
+<div><h3>No uploads</h3><p>Every tool runs with browser APIs in this tab. Open devtools and watch the network panel — it stays empty.</p></div>
+<div><h3>No account</h3><p>Nothing to sign in to, no watermark, no paid tier hiding the export button.</p></div>
+<div><h3>Works offline</h3><p>Once loaded, the page keeps working. Save it and it runs on a plane, in a datacenter, wherever the incident is.</p></div>
+<div><h3>Open source</h3><p>One HTML file on <a href="https://github.com/agentbantu-wq/p1kit">GitHub</a>. Read it, fork it, host it inside your own network.</p></div>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<span><b style="color:var(--ink)">P1Kit</b> — built by <a href="https://x.com/OncallP1">@OncallP1</a></span>
+<div class="sp" style="flex:1"></div>
+<a href="https://github.com/agentbantu-wq/p1kit/issues/new">Request a tool</a>
+<a href="https://github.com/agentbantu-wq/p1kit">Source</a>
+<span>MIT licensed</span>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(id,d=0)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+function b64urlDecode(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function b64enc(s){return btoa(unescape(encodeURIComponent(s)))}
+
+const F=(l,inner,full)=>`<div class="${full?'full':''}"><label>${l}</label>${inner}</div>`;
+const I=(id,v='',type='text')=>`<input id="f_${id}" type="${type}" value="${v}">`;
+const T=(id,ph='',v='')=>`<textarea id="f_${id}" placeholder="${ph}">${v}</textarea>`;
+const S=(id,opts)=>`<select id="f_${id}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+
+const TOOLS=[
+{id:'scrubber',cat:'Incident',name:'Log scrubber',desc:'Redact emails, IPs, tokens, API keys and card numbers from logs before you paste them into a ticket, a chat, or an AI.',fields:F('Log text',T('in','Paste log lines…'),1),run(){let s=$('f_in').value,c={};const rep=(re,label)=>{s=s.replace(re,()=>{c[label]=(c[label]||0)+1;return '['+label+']'})};
+rep(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g,'JWT');rep(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,'BEARER_TOKEN');
+rep(/\bAKIA[0-9A-Z]{16}\b/g,'AWS_KEY');rep(/\b(?:sk|pk|ghp|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{10,}\b/g,'API_KEY');
+rep(/((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*)\S+/gi,'SECRET');rep(/[\w.+-]+@[\w-]+\.[\w.]+/g,'EMAIL');
+rep(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'IP');rep(/\b(?:\d[ -]?){13,16}\b/g,'CARD');
+const total=Object.values(c).reduce((a,b)=>a+b,0);
+return `Redacted ${total} item(s): ${Object.entries(c).map(([k,v])=>k+' ×'+v).join(', ')||'none found'}\n\n${s}`}},
+{id:'timeline',cat:'Incident',name:'Incident timeline → postmortem',desc:'Paste timestamped notes in any order. Get a sorted timeline with gaps and a blameless postmortem skeleton in Markdown.',fields:F('Notes, one per line: HH:MM what happened',T('in','14:02 alert fired: checkout 5xx\n13:58 deploy v482 started\n14:21 rollback complete'),1)+F('Incident title',I('title','Checkout 5xx spike')),run(){
+const rows=$('f_in').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(.*)/);return m?{t:+m[1]*60+ +m[2]+(+m[3]||0)/60,label:(+m[1]+'').padStart(2,'0')+':'+m[2],txt:m[4]}:null}).filter(Boolean).sort((a,b)=>a.t-b.t);
+if(!rows.length)return 'No HH:MM lines found.';
+const dur=rows[rows.length-1].t-rows[0].t;
+let md=`# Postmortem: ${$('f_title').value}\n\n**Duration:** ${Math.floor(dur/60)}h ${Math.round(dur%60)}m  ·  **Events:** ${rows.length}\n\n## Summary\n_What broke, who was affected, for how long._\n\n## Timeline\n\n| Time | Event | Gap |\n|---|---|---|\n`;
+rows.forEach((r,i)=>{md+=`| ${r.label} | ${r.txt} | ${i?'+'+Math.round(r.t-rows[i-1].t)+'m':'—'} |\n`});
+return md+`\n## Root cause\n_…_\n\n## What went well / poorly\n- \n\n## Action items\n- [ ] Owner — action — due date\n`}},
+{id:'slo',cat:'Incident',name:'SLO & error budget',desc:'How much error budget you have, how much is left, and whether you can afford to ship.',fields:F('SLO target %',I('target','99.9','number'))+F('Window (days)',I('days','30','number'))+F('Total requests',I('total','10000000','number'))+F('Bad requests',I('bad','4200','number')),run(){
+const t=num('f_target'),d=num('f_days'),tot=num('f_total'),bad=num('f_bad'),budget=(100-t)/100*tot,left=budget-bad,mins=(100-t)/100*d*24*60;
+return `Error budget:        ${fmt(budget,0)} bad requests  (${fmt(mins,1)} min of downtime in ${d} days)\nConsumed:            ${fmt(bad,0)}  (${fmt(bad/budget*100,1)}%)\nRemaining:           ${fmt(left,0)}  (${fmt(left/budget*100,1)}%)\nCurrent success rate:${fmt((1-bad/tot)*100,4)}%\nVerdict:             ${left>0?'Budget remaining — ship, carefully.':'BUDGET EXHAUSTED — freeze risky changes, fix reliability first.'}`}},
+{id:'burn',cat:'Incident',name:'Burn-rate alert calculator',desc:'Turn an observed error rate into a burn rate, time-to-exhaustion, and multi-window alert thresholds (Google SRE workbook style).',fields:F('SLO target %',I('target','99.9','number'))+F('Observed error rate %',I('err','1.44','number'))+F('Window (days)',I('days','30','number')),run(){
+const allowed=(100-num('f_target'))/100,burn=(num('f_err')/100)/allowed,days=num('f_days');
+let s=`Burn rate: ${fmt(burn,2)}×  (1× = budget lasts exactly the window)\nAt this rate the ${days}-day budget is gone in: ${burn>0?fmt(days/burn,2)+' days':'∞'}\n\nAlert thresholds for a ${num('f_target')}% SLO:\n`;
+[[14.4,'1h page / 5m confirm','2% of budget in 1h'],[6,'6h page / 30m confirm','5% in 6h'],[3,'1d ticket / 2h confirm','10% in 1d'],[1,'3d ticket / 6h confirm','10% in 3d']].forEach(([b,w,note])=>{s+=`  burn ${b}×  → error rate ${fmt(allowed*b*100,3)}%   ${w}  (${note})\n`});
+return s+`\nYou are currently ${burn>=14.4?'ABOVE the fast-burn page threshold.':burn>=6?'above the slow-burn page threshold.':burn>=1?'burning faster than budget allows.':'within budget.'}`}},
+{id:'nines',cat:'Incident',name:'Availability nines',desc:'What 99.9% actually allows, per day, week, month and year — plus the full table.',fields:F('Availability %',I('pct','99.95','number')),run(){
+const down=p=>{const f=(100-p)/100;return[['day',f*24*60],['week',f*7*24*60],['month (30d)',f*30*24*60],['year',f*365*24*60]]};
+const human=m=>m<1?fmt(m*60,1)+'s':m<60?fmt(m,1)+'m':m<1440?fmt(m/60,2)+'h':fmt(m/1440,2)+'d';
+let s=`${num('f_pct')}% allows:\n`+down(num('f_pct')).map(([k,m])=>`  per ${k}: ${human(m)}`).join('\n')+'\n\nThe table:\n';
+[99,99.5,99.9,99.95,99.99,99.999].forEach(p=>{s+=`  ${p}%  →  ${human(down(p)[2][1])}/month, ${human(down(p)[3][1])}/year\n`});
+return s}},
+{id:'percentile',cat:'Incident',name:'Latency percentiles',desc:'Paste latencies (any separator). Get p50–p99.9, mean and max. Averages lie; tails page you.',fields:F('Latencies (ms)',T('in','120, 98, 340, 121, 89, 1500, 110…'),1),run(){
+const a=$('f_in').value.match(/[\d.]+/g)?.map(Number).filter(x=>!isNaN(x)).sort((x,y)=>x-y)||[];
+if(!a.length)return 'No numbers found.';
+const p=q=>a[Math.min(a.length-1,Math.floor(q/100*a.length))];
+return `n=${a.length}  min=${fmt(a[0])}  mean=${fmt(a.reduce((x,y)=>x+y,0)/a.length,1)}  max=${fmt(a[a.length-1])}\n\np50   ${fmt(p(50))}\np90   ${fmt(p(90))}\np95   ${fmt(p(95))}\np99   ${fmt(p(99))}\np99.9 ${fmt(p(99.9))}\n\nTail ratio p99/p50: ${fmt(p(99)/p(50),1)}×`}},
+{id:'mttr',cat:'Incident',name:'MTTR / MTBF',desc:'Incident count and total downtime in, reliability numbers out.',fields:F('Incidents',I('n','6','number'))+F('Total downtime (minutes)',I('down','214','number'))+F('Period (days)',I('days','90','number')),run(){
+const n=num('f_n'),down=num('f_down'),period=num('f_days')*24*60;
+return `MTTR:         ${fmt(down/n,1)} minutes\nMTBF:         ${fmt((period-down)/n/60,1)} hours between failures\nAvailability: ${fmt((1-down/period)*100,3)}%\nDowntime:     ${fmt(down/60,2)} hours in ${num('f_days')} days`}},
+{id:'k8s-units',cat:'Kubernetes',name:'K8s CPU & memory units',desc:'Millicores, cores, Mi, Gi, MB — convert the units Kubernetes actually accepts, both ways.',fields:F('CPU (e.g. 500m or 2)',I('cpu','500m'))+F('Memory (e.g. 512Mi or 2Gi)',I('mem','512Mi')),run(){
+const cpu=$('f_cpu').value.trim();let cores=cpu.endsWith('m')?parseFloat(cpu)/1000:parseFloat(cpu);
+const mem=$('f_mem').value.trim();const mm=mem.match(/^([\d.]+)\s*(Ki|Mi|Gi|Ti|K|M|G|T)?$/i);
+let bytes=NaN;if(mm){const u=(mm[2]||'').toLowerCase();bytes=parseFloat(mm[1])*({ki:1024,mi:1024**2,gi:1024**3,ti:1024**4,k:1e3,m:1e6,g:1e9,t:1e12,'':1}[u])}
+return `CPU:    ${fmt(cores,3)} cores = ${fmt(cores*1000,0)}m\nMemory: ${fmt(bytes/1024**2,1)} Mi = ${fmt(bytes/1024**3,3)} Gi = ${fmt(bytes/1e6,1)} MB = ${fmt(bytes,0)} bytes\n\nYAML:\nresources:\n  requests: { cpu: "${Math.round(cores*1000)}m", memory: "${Math.round(bytes/1024**2)}Mi" }`}},
+{id:'k8s-secret',cat:'Kubernetes',name:'K8s Secret YAML generator',desc:'Env vars in, Secret manifest out. Base64 is encoding, not encryption — this tool says so in the output too.',fields:F('Secret name',I('name','app-secrets'))+F('Namespace',I('ns','default'))+F('KEY=value, one per line',T('in','DATABASE_URL=postgres://…\nAPI_KEY=…'),1),run(){
+let y=`# WARNING: base64 is not encryption. Use a secrets manager / sealed secrets in prod.\napiVersion: v1\nkind: Secret\nmetadata:\n  name: ${$('f_name').value}\n  namespace: ${$('f_ns').value}\ntype: Opaque\ndata:\n`;
+$('f_in').value.split('\n').filter(l=>l.includes('=')).forEach(l=>{const i=l.indexOf('=');y+=`  ${l.slice(0,i).trim()}: ${b64enc(l.slice(i+1).trim())}\n`});
+return y}},
+{id:'k8s-deploy',cat:'Kubernetes',name:'K8s Deployment YAML generator',desc:'A production-shaped Deployment: probes, resource requests/limits, non-root security context.',fields:F('Name',I('name','checkout'))+F('Image',I('image','ghcr.io/acme/checkout:1.4.2'))+F('Replicas',I('rep','3','number'))+F('Port',I('port','8080','number'))+F('CPU request',I('cpu','250m'))+F('Memory request',I('mem','256Mi')),run(){
+const n=$('f_name').value;return `apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ${n} }
+spec:
+  replicas: ${num('f_rep',3)}
+  selector: { matchLabels: { app: ${n} } }
+  template:
+    metadata: { labels: { app: ${n} } }
+    spec:
+      containers:
+        - name: ${n}
+          image: ${$('f_image').value}
+          ports: [{ containerPort: ${num('f_port',8080)} }]
+          resources:
+            requests: { cpu: "${$('f_cpu').value}", memory: "${$('f_mem').value}" }
+            limits: { memory: "${$('f_mem').value}" }
+          readinessProbe: { httpGet: { path: /healthz, port: ${num('f_port',8080)} }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: ${num('f_port',8080)} }, periodSeconds: 10 }
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }`}},
+{id:'cron',cat:'Kubernetes',name:'Cron explainer',desc:'What a cron expression means in plain English, plus its next five runs. Works for CronJobs too.',fields:F('Cron expression',I('expr','*/15 2-4 * * 1-5')),run(){return explainCron($('f_expr').value.trim())}},
+{id:'cidr',cat:'Network',name:'CIDR calculator',desc:'Network, broadcast, usable range and host count for any IPv4 block. Check your VPC math before the change window.',fields:F('CIDR',I('cidr','10.42.0.0/22')),run(){
+const m=$('f_cidr').value.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);if(!m)return 'Format: a.b.c.d/prefix';
+const ip=((+m[1]<<24)|(+m[2]<<16)|(+m[3]<<8)|+m[4])>>>0,p=+m[5];if(p>32)return 'Prefix must be 0–32';
+const mask=p===0?0:(0xffffffff<<(32-p))>>>0,net=(ip&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+const s=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'),hosts=p>=31?2**(32-p):2**(32-p)-2;
+return `Network:   ${s(net)}/${p}\nNetmask:   ${s(mask)}\nBroadcast: ${s(bcast)}\nUsable:    ${p>=31?s(net)+' – '+s(bcast):s(net+1)+' – '+s(bcast-1)}\nAddresses: ${fmt(2**(32-p),0)} total, ${fmt(hosts,0)} usable hosts`}},
+{id:'http-status',cat:'Network',name:'HTTP status lookup',desc:'Every status code you will meet in an incident, searchable, with what to do about it.',fields:F('Search code or keyword',I('q','503')),run(){
+const q=$('f_q').value.toLowerCase();const hits=HTTP_CODES.filter(([c,n,d])=>(c+' '+n+' '+d).toLowerCase().includes(q));
+return hits.length?hits.map(([c,n,d])=>`${c} ${n}\n    ${d}`).join('\n\n'):'No match. Try 502, timeout, redirect…' }},
+{id:'ports',cat:'Network',name:'Port lookup',desc:'The ports behind the firewall ticket. Search by number or service.',fields:F('Search port or service',I('q','postgres')),run(){
+const q=$('f_q').value.toLowerCase();const hits=PORTS.filter(([p,n])=>(p+' '+n).toLowerCase().includes(q));
+return hits.length?hits.map(([p,n])=>`${String(p).padEnd(7)} ${n}`).join('\n'):'No match in the common list.'}},
+{id:'dns',cat:'Network',name:'DNS record explainer',desc:'What each record type does, an example, and the TTL advice that saves your next migration.',fields:F('Record type',S('type',['A','AAAA','CNAME','MX','TXT','NS','SOA','SRV','CAA','PTR'])),run(){
+const d=DNS[$('f_type').value];return `${$('f_type').value} — ${d[0]}\n\nExample:\n  ${d[1]}\n\nIncident note: ${d[2]}`}},
+{id:'json',cat:'Developer',name:'JSON formatter',desc:'Validate, pretty-print or minify JSON locally. Safe for payloads with customer data in them.',fields:F('JSON',T('in','{"a":1}'),1)+F('Mode',S('mode',['Pretty','Minify','Validate only'])),run(){
+try{const o=JSON.parse($('f_in').value);const keys=JSON.stringify(o).length;
+if($('f_mode').value==='Minify')return JSON.stringify(o);
+if($('f_mode').value==='Validate only')return `Valid JSON. ${Array.isArray(o)?o.length+' items':'Top-level keys: '+Object.keys(o).join(', ')} · ${keys} bytes minified`;
+return JSON.stringify(o,null,2)}catch(e){return 'Invalid JSON: '+e.message}}},
+{id:'jwt',cat:'Developer',name:'JWT decoder',desc:'Decode header and claims and check expiry — without pasting a live token into a random website.',fields:F('JWT',T('in','eyJhbGciOi…'),1),run(){
+const parts=$('f_in').value.trim().split('.');if(parts.length<2)return 'A JWT has 3 dot-separated parts.';
+try{const h=JSON.parse(b64urlDecode(parts[0])),p=JSON.parse(b64urlDecode(parts[1]));
+let s='Header:\n'+JSON.stringify(h,null,2)+'\n\nPayload:\n'+JSON.stringify(p,null,2);
+if(p.exp)s+=`\n\nExpires: ${new Date(p.exp*1000).toISOString()} — ${p.exp*1000>Date.now()?'still valid':'EXPIRED '+fmt((Date.now()-p.exp*1000)/60000,0)+' min ago'}`;
+if(p.iat)s+=`\nIssued:  ${new Date(p.iat*1000).toISOString()}`;
+return s+'\n\nNote: decoded, not verified. Signature check needs the issuer key.'}catch(e){return 'Could not decode: '+e.message}}},
+{id:'base64',cat:'Developer',name:'Base64 encode / decode',desc:'Unicode-safe Base64 both ways, for secrets, headers and config values.',fields:F('Input',T('in',''),1)+F('Mode',S('mode',['Encode','Decode'])),run(){
+if(!$('f_in').value)return 'Paste something above.';
+try{return $('f_mode').value==='Encode'?b64enc($('f_in').value):decodeURIComponent(escape(atob($('f_in').value.trim())))}catch(e){return 'Error: '+e.message}}},
+{id:'url',cat:'Developer',name:'URL encode / decode & parse',desc:'Encode, decode, and break a URL into scheme, host, path and query params.',fields:F('URL or text',T('in','https://example.com/search?q=sre tools&page=2'),1),run(){
+const v=$('f_in').value.trim();let s=`Encoded: ${encodeURIComponent(v)}\nDecoded: ${(()=>{try{return decodeURIComponent(v)}catch(e){return '(not valid encoding)'}})()}`;
+try{const u=new URL(v);s+=`\n\nScheme: ${u.protocol}\nHost:   ${u.host}\nPath:   ${u.pathname}\nParams:\n`+([...u.searchParams].map(([k,val])=>`  ${k} = ${val}`).join('\n')||'  (none)')}catch(e){}
+return s}},
+{id:'regex',cat:'Developer',name:'Regex tester',desc:'Test a pattern against real log lines, with match positions and capture groups.',fields:F('Pattern',I('pat','status=(\\d{3})'))+F('Flags',I('flags','g'))+F('Test text',T('in','status=200 ok\nstatus=503 upstream timeout'),1),run(){
+try{const re=new RegExp($('f_pat').value,$('f_flags').value.includes('g')?$('f_flags').value:$('f_flags').value+'g');
+const ms=[...$('f_in').value.matchAll(re)];
+return ms.length?ms.map((m,i)=>`#${i+1} "${m[0]}" at ${m.index}${m.length>1?'  groups: '+m.slice(1).join(', '):''}`).join('\n'):'No matches.'}catch(e){return 'Invalid regex: '+e.message}}},
+{id:'diff',cat:'Developer',name:'Diff checker',desc:'Line-by-line diff for configs, manifests and “what changed in this deploy”.',fields:F('Before',T('a','replicas: 3\nimage: app:1.4.1'),1)+F('After',T('b','replicas: 5\nimage: app:1.4.2'),1),run(){
+const A=$('f_a').value.split('\n'),B=$('f_b').value.split('\n');
+if(A.length>400||B.length>400)return 'Keep it under 400 lines per side.';
+const dp=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+let i=0,j=0,out=[];while(i<A.length&&j<B.length){if(A[i]===B[j]){out.push('  '+A[i]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1]){out.push('- '+A[i]);i++}else{out.push('+ '+B[j]);j++}}
+while(i<A.length)out.push('- '+A[i++]);while(j<B.length)out.push('+ '+B[j++]);
+return out.join('\n')}},
+{id:'hash',cat:'Developer',name:'Hash generator',desc:'SHA-1/256/384/512 of any text, computed with WebCrypto in this tab.',fields:F('Text',T('in',''),1),async run(){
+const data=new TextEncoder().encode($('f_in').value);let s='';
+for(const a of['SHA-1','SHA-256','SHA-384','SHA-512']){const h=await crypto.subtle.digest(a,data);s+=a.padEnd(8)+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')+'\n'}
+return s}},
+{id:'uuid',cat:'Developer',name:'UUID generator',desc:'UUID v4 (random) and v7 (time-ordered, index-friendly) — generate a batch for seeds and fixtures.',fields:F('Count',I('n','5','number'))+F('Version',S('v',['v4 random','v7 time-ordered'])),run(){
+const n=Math.min(100,Math.max(1,num('f_n',5)));let out=[];
+for(let i=0;i<n;i++){if($('f_v').value.startsWith('v4'))out.push(crypto.randomUUID());
+else{const b=new Uint8Array(16);crypto.getRandomValues(b);const t=Date.now();b[0]=t/2**40;b[1]=t/2**32;b[2]=t/2**24;b[3]=t/2**16;b[4]=t/2**8;b[5]=t;b[6]=(b[6]&0x0f)|0x70;b[8]=(b[8]&0x3f)|0x80;
+out.push([...b].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5'))}}
+return out.join('\n')}},
+{id:'password',cat:'Developer',name:'Secret generator',desc:'Cryptographically random passwords and API secrets, with entropy in bits. Generated locally, obviously.',fields:F('Length',I('len','32','number'))+F('Count',I('n','3','number'))+F('Symbols',S('sym',['Yes','No'])),run(){
+const len=Math.min(128,Math.max(8,num('f_len',32))),n=Math.min(20,num('f_n',3));
+let cs='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'+($('f_sym').value==='Yes'?'!@#$%^&*-_=+':'');
+let out=[];for(let i=0;i<n;i++){const b=new Uint32Array(len);crypto.getRandomValues(b);out.push([...b].map(x=>cs[x%cs.length]).join(''))}
+return out.join('\n')+`\n\nEntropy: ~${Math.round(len*Math.log2(cs.length))} bits each`}},
+{id:'timestamp',cat:'Developer',name:'Timestamp converter',desc:'Epoch seconds/ms ↔ human time, in UTC and your timezone. For lining up logs across systems.',fields:F('Epoch (s or ms) or date string — blank = now',I('in','')),run(){
+let v=$('f_in').value.trim(),d;
+if(!v)d=new Date();else if(/^\d+$/.test(v)){let n=+v;if(v.length<=10)n*=1000;d=new Date(n)}else d=new Date(v);
+if(isNaN(d))return 'Could not parse that.';
+return `Epoch seconds: ${Math.floor(d/1000)}\nEpoch millis:  ${d.getTime()}\nUTC:           ${d.toISOString()}\nYour timezone: ${d.toString()}\nRelative:      ${relTime(d)}`}},
+{id:'chmod',cat:'Systems',name:'chmod calculator',desc:'Octal ↔ symbolic permissions, with the command ready to paste. No more guessing 755 vs 775.',fields:F('Octal (e.g. 755) or symbolic (rwxr-xr-x)',I('in','755')),run(){
+let v=$('f_in').value.trim(),bits;
+if(/^[0-7]{3,4}$/.test(v)){bits=parseInt(v.slice(-3),8)}else if(/^[rwx-]{9}$/.test(v)){bits=0;v.split('').forEach((c,i)=>{if(c!=='-')bits|=1<<(8-i)})}
+else return 'Enter 755 or rwxr-xr-x';
+const sym=[...Array(9)].map((_,i)=>bits&(1<<(8-i))?'rwxrwxrwx'[i]:'-').join('');
+const who=[['owner',6],['group',3],['others',0]].map(([w,s])=>`${w}: ${['','execute','write','write+execute','read','read+execute','read+write','read+write+execute'][(bits>>s)&7]||'none'}`).join('\n');
+return `Octal:    ${bits.toString(8).padStart(3,'0')}\nSymbolic: ${sym}\n\n${who}\n\nchmod ${bits.toString(8).padStart(3,'0')} <file>`}},
+{id:'backoff',cat:'Systems',name:'Retry backoff calculator',desc:'Exponential backoff with full jitter: the delay table, and the worst case your dependency will feel.',fields:F('Base delay (ms)',I('base','200','number'))+F('Multiplier',I('mult','2','number'))+F('Cap (ms)',I('cap','30000','number'))+F('Attempts',I('n','6','number')),run(){
+let s='Attempt  delay (full jitter range)   cumulative worst case\n',cum=0;
+for(let i=0;i<num('f_n',6);i++){const d=Math.min(num('f_cap'),num('f_base')*num('f_mult')**i);cum+=d;s+=`${String(i+1).padEnd(9)}0 – ${fmt(d,0)} ms`.padEnd(38)+fmt(cum/1000,2)+' s\n'}
+return s+'\nFull jitter (random 0..delay) prevents retry storms syncing up after an outage.'}},
+{id:'littles',cat:'Systems',name:"Little's Law calculator",desc:'Concurrency = throughput × latency. Size thread pools, connection pools and queues with arithmetic, not vibes.',fields:F('Throughput (req/s)',I('rps','850','number'))+F('Latency p50 (ms)',I('lat','120','number'))+F('Headroom %',I('head','30','number')),run(){
+const c=num('f_rps')*num('f_lat')/1000;
+return `In-flight requests: ${fmt(c,1)}\nWith ${num('f_head')}% headroom: ${fmt(c*(1+num('f_head')/100),0)} workers / connections\n\nIf latency doubles to ${num('f_lat')*2}ms at the same throughput, you need ${fmt(c*2,0)} in flight — or the queue becomes the outage.`}},
+{id:'bandwidth',cat:'Systems',name:'Bandwidth & transfer time',desc:'How long that snapshot, backup or model download actually takes, and what a link moves per day.',fields:F('Size',I('size','50','number'))+F('Unit',S('unit',['GB','GiB','TB','MB']))+F('Link speed (Mbps)',I('mbps','1000','number')),run(){
+const mult={GB:1e9,GiB:1024**3,TB:1e12,MB:1e6}[$('f_unit').value],bytes=num('f_size')*mult,bps=num('f_mbps')*1e6/8,sec=bytes/bps;
+const human=s=>s<60?fmt(s,1)+'s':s<3600?fmt(s/60,1)+'m':fmt(s/3600,2)+'h';
+return `Transfer time at ${num('f_mbps')} Mbps: ${human(sec)} (ideal; expect 70–85% in practice → ${human(sec/0.8)})\nThis link moves ${fmt(bps*86400/1e12,2)} TB/day at full tilt.`}},
+{id:'promql',cat:'Systems',name:'PromQL starter queries',desc:'The four queries every service needs — request rate, error ratio, p95 latency, saturation — generated for your metric names.',fields:F('Service / job label',I('job','checkout'))+F('Request counter metric',I('metric','http_requests_total')),run(){
+const j=$('f_job').value,m=$('f_metric').value;
+return `# Request rate (req/s)\nsum(rate(${m}{job="${j}"}[5m]))\n\n# Error ratio (5xx)\nsum(rate(${m}{job="${j}",status=~"5.."}[5m]))\n  / sum(rate(${m}{job="${j}"}[5m]))\n\n# p95 latency (histogram)\nhistogram_quantile(0.95,\n  sum(rate(http_request_duration_seconds_bucket{job="${j}"}[5m])) by (le))\n\n# Saturation: CPU vs requests (per pod)\nsum(rate(container_cpu_usage_seconds_total{pod=~"${j}-.*"}[5m])) by (pod)\n  / sum(kube_pod_container_resource_requests{resource="cpu",pod=~"${j}-.*"}) by (pod)`}},
+];
+
+const HTTP_CODES=[[100,'Continue','Client should continue the request.'],[101,'Switching Protocols','WebSocket upgrade accepted.'],[200,'OK','Success.'],[201,'Created','Resource created.'],[202,'Accepted','Queued for async processing — check the worker, not the API.'],[204,'No Content','Success, empty body.'],[301,'Moved Permanently','Permanent redirect; browsers cache it hard.'],[302,'Found','Temporary redirect.'],[304,'Not Modified','Cache is still valid.'],[307,'Temporary Redirect','Like 302 but preserves method/body.'],[308,'Permanent Redirect','Like 301 but preserves method/body.'],[400,'Bad Request','Malformed request — client bug or a proxy mangling it.'],[401,'Unauthorized','No/invalid credentials. Authenticate first.'],[403,'Forbidden','Authenticated but not allowed — or a WAF rule fired.'],[404,'Not Found','No such route/resource. Check deploys and trailing slashes.'],[405,'Method Not Allowed','Route exists, verb does not.'],[408,'Request Timeout','Client too slow sending the request.'],[409,'Conflict','State conflict — duplicate, version mismatch.'],[410,'Gone','Permanently removed.'],[413,'Payload Too Large','Body over limit — check ingress/proxy max body size.'],[414,'URI Too Long','URL over limit, often a redirect loop or huge query.'],[415,'Unsupported Media Type','Wrong Content-Type.'],[422,'Unprocessable Entity','Valid syntax, invalid semantics — validation failed.'],[429,'Too Many Requests','Rate limited. Respect Retry-After; add backoff with jitter.'],[500,'Internal Server Error','Unhandled exception. Your logs know; check them first.'],[501,'Not Implemented','Endpoint or method not supported.'],[502,'Bad Gateway','Upstream gave an invalid response — often the app crashed or is restarting.'],[503,'Service Unavailable','No healthy upstream, overloaded, or in maintenance. Check readiness and capacity.'],[504,'Gateway Timeout','Upstream too slow. Latency, connection pool, or a downstream dependency.'],[507,'Insufficient Storage','Disk/quota full on the server.'],[511,'Network Authentication Required','Captive portal intercepting traffic.']];
+const PORTS=[[22,'SSH'],[25,'SMTP'],[53,'DNS'],[80,'HTTP'],[443,'HTTPS'],[3306,'MySQL'],[5432,'PostgreSQL'],[6379,'Redis'],[27017,'MongoDB'],[9200,'Elasticsearch'],[9090,'Prometheus'],[3000,'Grafana / dev servers'],[8080,'HTTP alt / proxies'],[8443,'HTTPS alt'],[6443,'Kubernetes API'],[2379,'etcd client'],[2380,'etcd peer'],[10250,'kubelet'],[9092,'Kafka'],[5672,'RabbitMQ AMQP'],[15672,'RabbitMQ management'],[2181,'ZooKeeper'],[11211,'Memcached'],[1433,'SQL Server'],[1521,'Oracle DB'],[389,'LDAP'],[636,'LDAPS'],[161,'SNMP'],[123,'NTP'],[514,'syslog'],[4317,'OTLP gRPC'],[4318,'OTLP HTTP'],[16686,'Jaeger UI'],[8500,'Consul'],[8200,'Vault'],[2375,'Docker API (insecure!)'],[2376,'Docker API TLS']];
+const DNS={A:['Maps a name to an IPv4 address.','api.example.com. 300 IN A 203.0.113.10','Lower TTL to 60s a day before a migration, raise it after.'],
+AAAA:['Maps a name to an IPv6 address.','api.example.com. 300 IN AAAA 2001:db8::10','A broken AAAA record breaks dual-stack clients even when A is fine.'],
+CNAME:['Alias one name to another. Cannot coexist with other records at the same name.','www.example.com. 3600 IN CNAME example.com.','Never CNAME the zone apex; use ALIAS/ANAME or A records.'],
+MX:['Mail servers for the domain, lowest priority number wins.','example.com. 3600 IN MX 10 mail.example.com.','MX targets must be hostnames with A/AAAA, never CNAMEs or IPs.'],
+TXT:['Free-text records: SPF, DKIM, domain verification.','example.com. 3600 IN TXT "v=spf1 include:_spf.google.com ~all"','Too many SPF lookups (>10) silently breaks mail auth.'],
+NS:['Delegates the zone to authoritative nameservers.','example.com. 86400 IN NS ns1.provider.net.','Registrar NS and zone NS disagreeing = intermittent resolution.'],
+SOA:['Zone authority: primary NS, admin email, serial, refresh timers.','example.com. IN SOA ns1.provider.net. hostmaster.example.com. 2026122801 7200 3600 1209600 3600','The last field is negative-cache TTL — how long "not found" sticks.'],
+SRV:['Service discovery: priority, weight, port, target.','_sip._tcp.example.com. IN SRV 10 60 5060 sip.example.com.','Underscore prefixes are required; clients that ignore SRV fail silently.'],
+CAA:['Which CAs may issue certificates for the domain.','example.com. IN CAA 0 issue "letsencrypt.org"','A stale CAA record blocks cert renewal at 3am. Check before switching CA.'],
+PTR:['Reverse DNS: IP back to name.','10.113.0.203.in-addr.arpa. IN PTR mail.example.com.','Mail servers reject senders whose PTR does not forward-confirm.']};
+function relTime(d){const s=(Date.now()-d)/1000,a=Math.abs(s);const u=a<60?fmt(a,0)+'s':a<3600?fmt(a/60,0)+'m':a<86400?fmt(a/3600,1)+'h':fmt(a/86400,1)+'d';return s>=0?u+' ago':'in '+u}
+function cronField(f,min,max){const out=new Set();for(const part of f.split(',')){const[range,step]=part.split('/');let lo=min,hi=max;
+if(range!=='*'){if(range.includes('-'))[lo,hi]=range.split('-').map(Number);else lo=hi=+range}
+for(let i=lo;i<=hi;i+=(step?+step:1))out.add(i)}return out}
+function explainCron(expr){const p=expr.split(/\s+/);if(p.length!==5)return 'Expected 5 fields: minute hour day-of-month month day-of-week';
+const[mi,ho,dom,mo,dow]=p;const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const desc=(f,names)=>f==='*'?'every':f.startsWith('*/')?'every '+f.slice(2):f.split(',').map(x=>{const[a,b]=x.split('-');return names?(b?names[a]+'–'+names[b]:names[a]):x}).join(', ');
+let s=`Minute: ${desc(mi)}   Hour: ${desc(ho)}   Day of month: ${desc(dom)}   Month: ${desc(mo)}   Day of week: ${desc(dow,days)}\n\nNext 5 runs (your timezone):\n`;
+const S1=cronField(mi,0,59),S2=cronField(ho,0,23),S3=cronField(dom,1,31),S4=cronField(mo,1,12),S5=cronField(dow,0,7);
+let d=new Date();d.setSeconds(0,0);d=new Date(d.getTime()+60000);let found=0,guard=0;
+while(found<5&&guard++<600000){const domOk=S3.has(d.getDate()),dowOk=S5.has(d.getDay())||(d.getDay()===0&&S5.has(7));
+const dayOk=(dom==='*'||dow==='*')?(domOk&&dowOk):(domOk||dowOk);
+if(S1.has(d.getMinutes())&&S2.has(d.getHours())&&S4.has(d.getMonth()+1)&&dayOk){s+='  '+d.toLocaleString()+'\n';found++}
+d=new Date(d.getTime()+60000)}
+return s}
+
+/* ---------- rendering ---------- */
+const cats=['All',...new Set(TOOLS.map(t=>t.cat))];
+let activeCat='All';
+$('chips').innerHTML=cats.map(c=>`<button class="chip${c==='All'?' on':''}" data-cat="${c}">${c}</button>`).join('');
+$('chips').addEventListener('click',e=>{if(!e.target.dataset.cat)return;activeCat=e.target.dataset.cat;
+document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',ch.dataset.cat===activeCat));renderGrid()});
+$('search').addEventListener('input',renderGrid);
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('search').focus()}});
+function renderGrid(){const q=$('search').value.toLowerCase();
+const list=TOOLS.filter(t=>(activeCat==='All'||t.cat===activeCat)&&(t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q));
+$('grid').innerHTML=list.length?list.map(t=>`<button class="card" data-tool="${t.id}"><div class="cat">${t.cat}</div><h3>${t.name}</h3><p>${t.desc}</p></button>`).join('')
+:'<p style="color:var(--mut)">No tool matches. <a href="https://github.com/agentbantu-wq/p1kit/issues/new">Request it</a> — that is how the list grows.</p>'}
+renderGrid();
+$('grid').addEventListener('click',e=>{const c=e.target.closest('[data-tool]');if(c)openTool(c.dataset.tool)});
+function openTool(id,prefill){const t=TOOLS.find(x=>x.id===id);if(!t)return;
+const p=$('toolpanel');p.className='tool open';
+p.innerHTML=`<div class="cat" style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)">${t.cat}</div>
+<h3>${t.name}</h3><p class="desc">${t.desc}</p>
+<div class="fields">${t.fields}</div>
+<div class="btnrow"><button id="runbtn">Run</button><button class="ghost" id="closebtn">Close</button></div>
+<div class="out" id="out"></div><button class="ghost copybtn" id="copybtn">Copy output</button>`;
+if(prefill!==undefined){const first=p.querySelector('textarea,input');if(first)first.value=prefill}
+const run=async()=>{const o=$('out');o.className='out show';o.textContent='…';
+try{o.textContent=await t.run()}catch(e){o.textContent='Error: '+e.message}
+$('copybtn').style.display='inline-block'};
+$('runbtn').onclick=run;
+$('closebtn').onclick=()=>{p.className='tool';p.innerHTML=''};
+$('copybtn').onclick=()=>navigator.clipboard.writeText($('out').textContent);
+p.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{if(prefill!==undefined||el.value)run()}));
+p.scrollIntoView({behavior:'smooth',block:'start'});
+if(prefill!==undefined)run()}
+
+/* ---------- universal drop ---------- */
+function detect(v){v=v.trim();if(!v)return null;
+if(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(v))return['That is a JWT.',[['jwt','Decode it (locally)']]];
+if(/^\d{1,3}(\.\d{1,3}){3}\/\d{1,2}$/.test(v))return['That is a CIDR block.',[['cidr','Calculate the range']]];
+if(/^[\d*\/,-]+(\s+[\d*\/,-]+){4}$/.test(v))return['That looks like a cron expression.',[['cron','Explain it + next runs']]];
+if(/^\d{10}(\d{3})?$/.test(v))return['That is an epoch timestamp.',[['timestamp','Convert it']]];
+if(/^[{\[]/.test(v)){try{JSON.parse(v);return['That is JSON.',[['json','Format / validate']]]}catch(e){return['That looks like JSON, but it does not parse.',[['json','Find the error']]]}}
+if(/^https?:\/\//.test(v))return['That is a URL.',[['url','Parse it']]];
+if(/apiVersion:|kind:\s*(Deployment|Service|Secret|Pod)/.test(v))return['That is Kubernetes YAML.',[['k8s-deploy','Deployment generator'],['k8s-secret','Secret generator']]];
+if(/^[A-Za-z0-9+/=]{24,}$/.test(v)&&v.length%4===0)return['That looks like Base64.',[['base64','Decode it']]];
+if(/\b(ERROR|WARN|INFO|FATAL|Exception|Traceback|panic:)\b/.test(v)||v.split('\n').length>2)
+return['That looks like log output. Scrub it before sharing.',[['scrubber','Scrub secrets & PII'],['timeline','Build a timeline']]];
+return['Not sure what that is yet — these usually help:',[['scrubber','Scrub it'],['json','JSON'],['regex','Regex test']]]}
+function showDetect(v){const d=detect(v);const box=$('detect');
+if(!d){box.style.display='none';return}
+box.style.display='block';$('what').textContent='→ '+d[0];
+$('detectbtns').innerHTML=d[1].map(([id,label])=>`<button data-open="${id}">${label}</button>`).join('');
+$('detectbtns').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openTool(b.dataset.open,v.trim()))}
+$('dropin').addEventListener('input',e=>showDetect(e.target.value));
+document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{$('dropin').value=b.textContent.trim();showDetect($('dropin').value)});
+const drop=$('drop');
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;
+f.text().then(t=>{$('dropin').value=t.slice(0,200000);showDetect($('dropin').value)})});
+</script>
+</body>
+</html>
