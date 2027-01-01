@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "P1Kit — 30 browser-local SRE tools for incident work"
+version: 1.0.0
+date-released: 2026-12-28
+license: MIT
+repository-code: "https://github.com/agentbantu-wq/p1kit"
+url: "https://agentbantu-wq.github.io/p1kit/"
+authors:
+  - family-names: "Sampathi"
+    given-names: "Shiva"
+    affiliation: "ServiceNow"
+keywords:
+  - site-reliability-engineering
+  - incident-response
+  - observability
+  - kubernetes
+  - privacy
+abstract: "P1Kit is a single HTML file containing 30 free SRE tools (log scrubber, incident timeline to postmortem Markdown, SLO and burn-rate calculators, Kubernetes YAML generators, CIDR and JWT tools, and more). Every tool runs entirely in the browser with no server and no uploads, so it is safe to use with production logs, tokens, and customer data, and it works offline once saved."
