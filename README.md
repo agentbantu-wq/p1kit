@@ -46,3 +46,22 @@ Open an issue with the tool you reach for during incidents. That is how the
 list grows.
 
 Built by Shiva Sampathi ([@OncallP1](https://x.com/OncallP1)). MIT licensed.
+
+## Citation
+
+If you use P1Kit in your work, please cite it via the
+[`CITATION.cff`](CITATION.cff) file in this repository, or GitHub's
+"Cite this repository" button. Author: Shiva Sampathi.
+
+## Related tools
+
+Part of an open-source SRE toolset by the same author:
+
+- [postmortem-copilot](https://github.com/agentbantu-wq/postmortem-copilot) — incident timelines to blameless postmortem drafts
+- [k8s-timeline](https://github.com/agentbantu-wq/k8s-timeline) — Kubernetes incident timeline reconstructor
+- [sentinel](https://github.com/agentbantu-wq/sentinel) — AI-native on-call and incident response platform with deterministic paging
+- [alertnoise](https://github.com/agentbantu-wq/alertnoise) — audits alert history for noisy, flapping, non-actionable pages
+
+## License
+
+MIT — see [LICENSE](LICENSE).
